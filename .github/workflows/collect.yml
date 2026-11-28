@@ -6,7 +6,7 @@ name: Collect YouBike data
 # 只改網頁或統計程式時（push），只重新部署網頁、不抓資料。
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "13,43 * * * *"   # 避開整點/半點（GitHub 最擁擠、最常被跳過的時間）
   workflow_dispatch:
   push:
     branches: [main]
