@@ -2,346 +2,572 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>新竹 YouBike 借車時段</title>
 <style>
 :root {
   color-scheme: light;
-  --page: #f9f9f7;
-  --surface-1: #fcfcfb;
-  --text-primary: #0b0b0b;
-  --text-secondary: #52514e;
-  --muted: #898781;
-  --grid: #e1e0d9;
-  --axis: #c3c2b7;
-  --border: rgba(11,11,11,0.10);
-  --series-1: #2a78d6;
-  --day-line: #c3c2b7;
-  --critical: #d03b3b;
-  --good-text: #006300;
-  --empty-cell: #f0efec;
+  --page: #f9f9f7; --surface-1: #fcfcfb; --surface-2: #f0efec;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --s-yb2: #2a78d6; --s-eyb: #eb6834; --s-empty: #c3c2b7; --s-empty-line: #1baf7a;
+  --good: #0ca30c; --good-text: #006300; --warning: #fab219; --warn-text: #8a5a00; --critical: #d03b3b;
+  --empty-cell: #f0efec; --chip-on: #0b0b0b; --chip-on-text: #ffffff;
   --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5; --seq-5: #256abf; --seq-6: #184f95; --seq-7: #0d366b;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7;
+    --page: #0d0d0d; --surface-1: #1a1a19; --surface-2: #242422;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7;
     --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
-    --series-1: #3987e5; --day-line: #4a4a46; --good-text: #0ca30c; --empty-cell: #242422;
+    --s-yb2: #3987e5; --s-eyb: #d95926; --s-empty: #4a4a46; --s-empty-line: #199e70;
+    --good-text: #0ca30c; --warn-text: #fab219; --empty-cell: #242422; --chip-on: #f0efec; --chip-on-text: #0b0b0b;
     --seq-1: #104281; --seq-2: #184f95; --seq-3: #1c5cab; --seq-4: #2a78d6; --seq-5: #5598e7; --seq-6: #86b6ef; --seq-7: #b7d3f6;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0d0d0d; --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7;
+  --page: #0d0d0d; --surface-1: #1a1a19; --surface-2: #242422;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7;
   --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
-  --series-1: #3987e5; --day-line: #4a4a46; --good-text: #0ca30c; --empty-cell: #242422;
+  --s-yb2: #3987e5; --s-eyb: #d95926; --s-empty: #4a4a46; --s-empty-line: #199e70;
+  --good-text: #0ca30c; --warn-text: #fab219; --empty-cell: #242422; --chip-on: #f0efec; --chip-on-text: #0b0b0b;
   --seq-1: #104281; --seq-2: #184f95; --seq-3: #1c5cab; --seq-4: #2a78d6; --seq-5: #5598e7; --seq-6: #86b6ef; --seq-7: #b7d3f6;
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--page); color: var(--text-primary);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
-main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
-h1 { font-size: 22px; margin: 0 0 4px; }
-h2 { font-size: 16px; margin: 0 0 2px; }
-.sub { color: var(--text-secondary); margin: 0 0 20px; font-size: 14px; }
-.note { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
-.filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-.filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--text-secondary); gap: 4px; }
-select {
-  font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px; color: var(--text-primary);
-  background: var(--surface-1); border: 1px solid var(--border); min-width: 120px;
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+header.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 18px; margin: 0; }
+h3 { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 18px 0 8px; letter-spacing: .02em; }
+.sub { color: var(--text-secondary); font-size: 13px; margin: 2px 0 0; }
+.muted { color: var(--muted); font-size: 12px; }
+button { font: inherit; cursor: pointer; }
+.btn {
+  border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+  border-radius: 999px; padding: 6px 14px; font-size: 13px; min-height: 36px;
 }
-.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-.tile .k { font-size: 12px; color: var(--text-secondary); }
-.tile .v { font-size: 28px; font-weight: 600; margin-top: 2px; }
-.tile .d { font-size: 12px; color: var(--muted); }
-.warn { color: var(--critical); }
-.ok { color: var(--good-text); }
-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.btn:hover { background: var(--surface-2); }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 28px 0 4px; }
+
+/* 即時卡片 */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.card {
+  text-align: left; width: 100%; background: var(--surface-1); color: inherit; border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; transition: border-color .15s;
+}
+.card:hover { border-color: var(--axis); }
+.card:focus-visible, .chip:focus-visible, .cell:focus-visible { outline: 2px solid var(--s-yb2); outline-offset: 2px; }
+.card .name { font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.card .name .chev { color: var(--muted); font-weight: 400; }
+.big { display: flex; align-items: baseline; gap: 6px; }
+.big .n { font-size: 34px; font-weight: 650; line-height: 1; }
+.big .u { color: var(--text-secondary); font-size: 13px; }
+.status { font-size: 12px; font-weight: 600; margin-left: auto; white-space: nowrap; }
+.status.bad { color: var(--critical); } .status.mid { color: var(--warn-text); } .status.good { color: var(--good-text); }
+.capbar { display: flex; height: 8px; gap: 2px; border-radius: 4px; overflow: hidden; background: var(--surface-1); }
+.capbar i { display: block; height: 100%; min-width: 0; }
+.capbar i:first-child { border-radius: 4px 0 0 4px; } .capbar i:last-child { border-radius: 0 4px 4px 0; }
+.breakdown { display: flex; gap: 12px; font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.breakdown b { color: var(--text-primary); font-weight: 600; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: 1px; }
+.usual { font-size: 12px; color: var(--muted); }
+
+/* 篩選 chips */
+.controls { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+  border-radius: 999px; padding: 5px 12px; font-size: 13px; min-height: 34px;
+}
+.chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-text); border-color: var(--chip-on); }
+.chip .cnt { opacity: .6; font-size: 11px; margin-left: 3px; }
+.chip-label { font-size: 12px; color: var(--muted); flex: none; align-self: center; width: 2.6em; }
+.row { display: flex; gap: 6px; align-items: center; min-width: 0; }
+
+/* 熱力圖 */
+.panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 12px 0 12px 12px; }
+.notice { font-size: 13px; color: var(--warn-text); margin: 0 12px 8px 0; }
+.heat-wrap { overflow-x: auto; padding-bottom: 4px; padding-right: 12px; }
+.heat { display: grid; gap: 2px; width: max-content; }
+.heat .lab {
+  position: sticky; left: 0; z-index: 1; background: var(--surface-1); font-size: 12px; color: var(--text-secondary);
+  padding-right: 8px; display: flex; align-items: center; white-space: nowrap; cursor: pointer;
+}
+.heat .lab:hover { color: var(--text-primary); }
+.heat .grp { grid-column: 1 / -1; font-size: 11px; color: var(--muted); padding-top: 6px; position: sticky; left: 0; }
+.heat .tick { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: visible; }
+.cell { width: 22px; height: 26px; border-radius: 3px; border: 0; padding: 0; }
+.cell.sel { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+.readout { min-height: 40px; font-size: 13px; color: var(--text-secondary); margin: 8px 12px 0 0; font-variant-numeric: tabular-nums; }
+.readout b { color: var(--text-primary); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12px; color: var(--text-secondary); margin: 0 12px 8px 0; }
+.ramp { display: inline-flex; gap: 2px; vertical-align: middle; margin: 0 6px; }
+.ramp i { width: 16px; height: 10px; border-radius: 2px; display: inline-block; }
+.sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+/* 詳細面板 */
+dialog {
+  border: 1px solid var(--border); border-radius: 16px; padding: 0; background: var(--surface-1); color: var(--text-primary);
+  width: min(880px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
+}
+dialog::backdrop { background: rgba(0,0,0,.45); }
+.dlg-head { position: sticky; top: 0; background: var(--surface-1); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 16px 8px; z-index: 2; }
+.dlg-body { padding: 0 16px 20px; }
+.close { border: 0; background: var(--surface-2); color: var(--text-primary); width: 36px; height: 36px; border-radius: 50%; font-size: 18px; flex: none; }
+.live-row { display: flex; gap: 18px; flex-wrap: wrap; margin: 4px 0 4px; font-variant-numeric: tabular-nums; }
+.live-row div { display: flex; flex-direction: column; }
+.live-row .k { font-size: 12px; color: var(--text-secondary); }
+.live-row .v { font-size: 24px; font-weight: 650; }
+.chart-readout { font-size: 13px; color: var(--text-secondary); min-height: 22px; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.chart-readout b { color: var(--text-primary); }
+svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
 svg text { font-family: inherit; }
 .axis-label { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--text-secondary); margin: 8px 0 4px; align-items: center; }
-.sw { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
-.scroll { overflow-x: auto; }
-.empty { color: var(--muted); padding: 32px 0; text-align: center; }
-#tip {
-  position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 260px;
-  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
-  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
-}
-#tip b { font-size: 13px; }
-#tip .row { display: flex; justify-content: space-between; gap: 12px; color: var(--text-secondary); }
-#tip .row span:last-child { color: var(--text-primary); font-variant-numeric: tabular-nums; }
 details { margin-top: 10px; font-size: 13px; }
 summary { cursor: pointer; color: var(--text-secondary); }
 table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; width: 100%; }
-th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
+th, td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--grid); font-size: 12px; }
 th:first-child, td:first-child { text-align: left; }
-.ramp { display: inline-flex; gap: 2px; vertical-align: middle; margin: 0 6px; }
-.ramp i { width: 18px; height: 10px; border-radius: 2px; display: inline-block; }
+.empty-msg { color: var(--muted); padding: 24px 0; text-align: center; font-size: 14px; }
+
+@media (max-width: 600px) {
+  main { padding-top: 14px; }
+  .cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { padding: 10px 12px; gap: 6px; }
+  .big .n { font-size: 28px; }
+  .breakdown { gap: 8px; font-size: 12px; }
+  .usual { display: none; }
+  dialog { width: 100vw; max-width: 100vw; max-height: 92vh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+}
+@media (max-width: 360px) { .cards { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>新竹 YouBike 借車時段</h1>
-  <p class="sub" id="meta">載入資料中…</p>
+  <header class="top">
+    <div>
+      <h1>新竹 YouBike 借車時段</h1>
+      <p class="sub" id="meta">載入資料中…</p>
+    </div>
+    <button class="btn" id="refresh" type="button">↻ 更新即時資料</button>
+  </header>
 
-  <div class="filters">
-    <label>星期
-      <select id="f-day">
-        <option value="1">週一</option><option value="2">週二</option><option value="3">週三</option>
-        <option value="4">週四</option><option value="5" selected>週五</option><option value="6">週六</option>
-        <option value="0">週日</option><option value="all">全部日期</option>
-      </select>
-    </label>
-    <label>站點<select id="f-station"></select></label>
-    <label>預計出發
-      <select id="f-hour"></select>
-    </label>
-    <label>時間範圍
-      <select id="f-range">
-        <option value="17-23" selected>晚上 17–23 點</option>
-        <option value="6-12">早上 6–12 點</option>
-        <option value="12-18">下午 12–18 點</option>
-        <option value="0-24">全天</option>
-      </select>
-    </label>
+  <div class="section-head">
+    <h2>現在</h2>
+    <span class="muted" id="live-time"></span>
+  </div>
+  <div class="legend" style="margin-top:6px">
+    <span><i class="dot" style="background:var(--s-yb2)"></i>2.0 一般車</span>
+    <span><i class="dot" style="background:var(--s-eyb)"></i>2.0E 電輔車</span>
+    <span><i class="dot" style="background:var(--s-empty)"></i>空位（可還車）</span>
+  </div>
+  <div id="live"></div>
+
+  <div class="section-head">
+    <h2>什麼時候比較好借／好還？</h2>
+  </div>
+  <div class="controls">
+    <div class="row"><span class="chip-label">星期</span><div class="chips" id="c-day"></div></div>
+    <div class="row"><span class="chip-label">時段</span><div class="chips" id="c-range"></div></div>
+    <div class="row"><span class="chip-label">看</span><div class="chips" id="c-metric"></div></div>
+  </div>
+  <div class="panel">
+    <p class="notice" id="heat-notice" hidden></p>
+    <div class="legend" id="heat-legend"></div>
+    <div class="heat-wrap"><div class="heat" id="heat"></div></div>
+    <div class="readout" id="heat-readout">把滑鼠移到（手機點一下）格子上看數字；點站名看那一站的詳細圖表。</div>
   </div>
 
-  <div class="tiles" id="tiles"></div>
-
-  <section class="card">
-    <h2 id="line-title">可借車數</h2>
-    <p class="note">每 15 分鐘一格。藍線是平均，灰線是每一天的實際數量。</p>
-    <div class="legend" id="line-legend"></div>
-    <div id="line"></div>
-    <details><summary>表格檢視</summary><div id="line-table"></div></details>
-  </section>
-
-  <section class="card">
-    <h2>各站「至少 2 台可借」的機率</h2>
-    <p class="note">顏色對照圖例，越接近 100% 越容易借到車。滑過格子看細節，點一下可切換上面圖表的站點。</p>
-    <div class="legend" id="heat-legend"></div>
-    <div class="scroll"><div id="heat"></div></div>
-  </section>
-
-  <p class="note">資料：YouBike 官方即時 API，由 GitHub Actions 每 5 分鐘記錄一次（排程偶有延遲）。</p>
+  <p class="muted" style="margin-top:20px">資料：YouBike 官方 API。歷史資料由 GitHub Actions 每 5 分鐘記錄（排程偶有延遲），統計以 15 分鐘為一格。</p>
 </main>
-<div id="tip"></div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg-head">
+    <div>
+      <h2 id="dlg-title"></h2>
+      <div class="muted" id="dlg-sub"></div>
+    </div>
+    <button class="close" type="button" aria-label="關閉" id="dlg-close">✕</button>
+  </div>
+  <div class="dlg-body">
+    <div class="live-row" id="dlg-live"></div>
+    <div class="row" style="margin-top:12px"><span class="chip-label">星期</span><div class="chips" id="d-day"></div></div>
+    <div class="legend" style="margin:12px 0 0">
+      <span><i class="sw" style="background:var(--s-yb2)"></i>2.0</span>
+      <span><i class="sw" style="background:var(--s-eyb)"></i>2.0E</span>
+      <span><i class="sw" style="background:var(--s-empty-line)"></i>空位</span>
+      <span><i class="sw" style="background:var(--critical);height:1px;border-top:1px dashed var(--critical)"></i>1 台</span>
+    </div>
+    <div class="chart-readout" id="d-readout">平均值，每 15 分鐘一格。滑過或按住圖表看各時段數字。</div>
+    <div id="d-chart"></div>
+    <details><summary>表格檢視</summary><div id="d-table"></div></details>
+  </div>
+</dialog>
 
 <script>
-const ORDER = ["竹蓮國小","竹蓮寺","新竹轉運站","新竹轉運站(二)","新竹火車站(前站一)","新竹火車站(前站二)",
-  "清華大學(北校門)","清華大學(小吃部)","清華大學(台達館)","清華大學(南大校區)","清大夜市"];
-const DAYS = ["週日","週一","週二","週三","週四","週五","週六"];
+const API = "https://apis.youbike.com.tw/json/station-yb2.json";
+const GROUPS = [
+  { title: "出發：竹蓮", ids: ["500401035","500401020"] },
+  { title: "新竹火車站", ids: ["500401007","500401069","500401027","500401063"] },
+  { title: "清華大學", ids: ["500401008","500401004","500401016","500401030","500401053"] },
+];
+const NAMES = {
+  "500401035":"竹蓮國小","500401020":"竹蓮寺","500401007":"新竹轉運站","500401069":"新竹轉運站(二)",
+  "500401027":"新竹火車站(前站一)","500401063":"新竹火車站(前站二)","500401008":"清華大學(北校門)",
+  "500401004":"清華大學(小吃部)","500401016":"清華大學(台達館)","500401030":"清華大學(南大校區)","500401053":"清大夜市",
+};
+const ALL_IDS = GROUPS.flatMap(g => g.ids);
+const DAYS = ["日","一","二","三","四","五","六"];
+const DAY_ORDER = [1,2,3,4,5,6,0];
+const RANGES = [
+  { key: "eve", label: "晚上 17–23", a: 17, b: 23 },
+  { key: "morn", label: "早上 6–12", a: 6, b: 12 },
+  { key: "aft", label: "下午 12–18", a: 12, b: 18 },
+  { key: "all", label: "全天 6–24", a: 6, b: 24 },
+];
+const METRICS = [
+  { key: "pBorrow", label: "借得到（≥2 台）機率" },
+  { key: "bikes", label: "平均可借" },
+  { key: "empty", label: "平均空位" },
+];
 const SLOT = 15;
 const $ = id => document.getElementById(id);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const fmtSlot = m => `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
-const pct = x => Math.round(x*100) + "%";
-let ROWS = [];
+const hm = m => `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+const pct = x => Math.round(x * 100) + "%";
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("ubike:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("ubike:" + k, JSON.stringify(v)); } catch {} },
+};
 
+let ROWS = [], LIVE = null, LIVE_SRC = "";
+const state = {
+  day: store.get("day", 5),            // 0-6 或 "all"
+  range: store.get("range", "eve"),
+  metric: store.get("metric", "pBorrow"),
+  cell: null,
+  station: null,
+  dDay: null,
+};
+
+/* ---------- 資料 ---------- */
 function parseCSV(text) {
   const lines = text.replace(/^﻿/, "").trim().split(/\r?\n/);
   const head = lines.shift().split(",");
-  return lines.map(l => {
+  const out = [];
+  for (const l of lines) {
     const c = l.split(","), o = {};
-    head.forEach((h,i) => o[h] = c[i]);
+    head.forEach((h, i) => o[h] = c[i]);
+    if (!o.fetched_at || !NAMES[o.station_no]) continue;
     const [d, t] = o.fetched_at.split(" ");
     const [hh, mm] = t.split(":").map(Number);
     const [y, mo, da] = d.split("-").map(Number);
-    return { date: d, dow: new Date(y, mo-1, da).getDay(), slot: Math.floor((hh*60+mm)/SLOT)*SLOT,
-             name: o.name, bikes: +o.bikes, cap: +o.parking_spaces };
-  }).filter(r => !isNaN(r.bikes));
+    out.push({
+      ts: o.fetched_at, date: d, dow: new Date(y, mo - 1, da).getDay(),
+      slot: Math.floor((hh * 60 + mm) / SLOT) * SLOT, id: o.station_no,
+      bikes: +o.bikes, yb2: +o.yb2, eyb: +o.eyb, empty: +o.empty_spaces, cap: +o.parking_spaces,
+    });
+  }
+  return out;
 }
 
-// 依站點×時段彙總：每天先平均，再跨天平均（每天權重一樣）
+// (站, 時段) 彙總；每天先平均再跨天平均，讓每一天權重相同
 function aggregate(rows) {
   const m = new Map();
   for (const r of rows) {
-    const k = r.name + "|" + r.slot;
-    if (!m.has(k)) m.set(k, { name: r.name, slot: r.slot, samples: [], byDate: new Map() });
-    const a = m.get(k);
-    a.samples.push(r.bikes);
-    if (!a.byDate.has(r.date)) a.byDate.set(r.date, []);
-    a.byDate.get(r.date).push(r.bikes);
+    const k = r.id + "|" + r.slot;
+    let a = m.get(k);
+    if (!a) m.set(k, a = { id: r.id, slot: r.slot, n: 0, low: 0, min: Infinity, byDate: new Map() });
+    a.n++; if (r.bikes <= 1) a.low++; a.min = Math.min(a.min, r.bikes);
+    let d = a.byDate.get(r.date);
+    if (!d) a.byDate.set(r.date, d = { n: 0, bikes: 0, yb2: 0, eyb: 0, empty: 0 });
+    d.n++; d.bikes += r.bikes; d.yb2 += r.yb2; d.eyb += r.eyb; d.empty += r.empty;
   }
   for (const a of m.values()) {
-    const dayAvg = [...a.byDate.values()].map(v => v.reduce((s,x)=>s+x,0)/v.length);
-    a.avg = dayAvg.reduce((s,x)=>s+x,0)/dayAvg.length;
-    a.min = Math.min(...a.samples);
-    a.pLow = a.samples.filter(x => x <= 1).length / a.samples.length;
-    a.days = a.byDate.size;
-    a.dayVals = new Map([...a.byDate].map(([d,v]) => [d, v.reduce((s,x)=>s+x,0)/v.length]));
+    const days = [...a.byDate.values()];
+    for (const f of ["bikes","yb2","eyb","empty"]) a[f] = days.reduce((s, d) => s + d[f] / d.n, 0) / days.length;
+    a.days = days.length;
+    a.pBorrow = 1 - a.low / a.n;
   }
   return m;
 }
+const rowsForDay = day => day === "all" ? ROWS : ROWS.filter(r => r.dow === day);
+const dayCount = day => new Set(rowsForDay(day).map(r => r.date)).size;
 
-function filtered() {
-  const day = $("f-day").value;
-  return day === "all" ? ROWS : ROWS.filter(r => r.dow === +day);
+async function loadHistory() {
+  const res = await fetch("data/ubike_log.csv?t=" + Date.now());
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  ROWS = parseCSV(await res.text());
 }
-function range() { const [a,b] = $("f-range").value.split("-").map(Number); return [a*60, b*60]; }
 
-function showTip(e, html) {
-  const t = $("tip"); t.innerHTML = html; t.style.display = "block";
-  const w = t.offsetWidth, h = t.offsetHeight;
-  let x = e.clientX + 14, y = e.clientY + 14;
-  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
-  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
-  t.style.left = Math.max(8, x) + "px"; t.style.top = Math.max(8, y) + "px";
-}
-const hideTip = () => $("tip").style.display = "none";
-const row = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
-
-function render() {
-  const rows = filtered();
-  const station = $("f-station").value;
-  const [r0, r1] = range();
-  const dayLabel = $("f-day").selectedOptions[0].text;
-  const agg = aggregate(rows);
-  const dates = [...new Set(rows.map(r => r.date))].sort();
-  $("line-title").textContent = `${station}：${dayLabel}可借車數`;
-
-  renderTiles(rows, station, agg, dates, dayLabel);
-  if (!rows.length) {
-    const msg = `<div class="empty">還沒有${dayLabel}的資料，可以先切到「全部日期」看看。</div>`;
-    $("line").innerHTML = msg; $("heat").innerHTML = msg; $("line-table").innerHTML = "";
-    $("line-legend").innerHTML = ""; $("heat-legend").innerHTML = "";
-    return;
+async function loadLive() {
+  $("refresh").disabled = true; $("refresh").textContent = "更新中…";
+  try {
+    const res = await fetch(API, { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const all = await res.json();
+    LIVE = {};
+    for (const s of all) if (NAMES[s.station_no]) {
+      const d = s.available_spaces_detail || {};
+      LIVE[s.station_no] = { bikes: s.available_spaces, yb2: d.yb2 ?? 0, eyb: d.eyb ?? 0, empty: s.empty_spaces, cap: s.parking_spaces, at: s.updated_at };
+    }
+    LIVE_SRC = "即時";
+  } catch (e) {
+    // 抓不到即時資料就用歷史紀錄的最後一筆
+    LIVE = {}; let last = "";
+    for (const r of ROWS) { LIVE[r.id] = { ...r, at: r.ts }; if (r.ts > last) last = r.ts; }
+    LIVE_SRC = "最近一筆紀錄";
   }
-  renderLine(agg, station, r0, r1, dates);
-  renderHeat(agg, r0, r1);
+  $("refresh").disabled = false; $("refresh").textContent = "↻ 更新即時資料";
+  renderLive();
+  if ($("dlg").open) renderDetail();
 }
 
-function renderTiles(rows, station, agg, dates, dayLabel) {
-  const h = +$("f-hour").value;
-  const sr = rows.filter(r => r.name === station);
-  const win = sr.filter(r => r.slot >= h*60 && r.slot < h*60+60);
-  const winDays = new Set(win.map(r => r.date)).size;
-  let best = null;
-  const [r0, r1] = range();
-  for (const a of agg.values()) if (a.name === station && a.slot >= r0 && a.slot < r1)
-    if (!best || a.pLow < best.pLow || (a.pLow === best.pLow && a.avg > best.avg)) best = a;
-  const avg = win.length ? win.reduce((s,r)=>s+r.bikes,0)/win.length : null;
-  const pLow = win.length ? win.filter(r=>r.bikes<=1).length/win.length : null;
-  const tiles = [
-    { k: `${dayLabel} ${h}:00–${h+1}:00 平均可借`, v: avg == null ? "—" : avg.toFixed(1) + " 台", d: win.length ? `${winDays} 天、${win.length} 筆` : "這個時段還沒有資料" },
-    { k: `${h}:00–${h+1}:00 借不到（≤1 台）的機率`, v: pLow == null ? "—" : pct(pLow), d: pLow == null ? "" : pLow >= .3 ? "⚠ 常常借不到" : "✓ 大多借得到", cls: pLow == null ? "" : pLow >= .3 ? "warn" : "ok" },
-    { k: "範圍內最好借的時段", v: best ? fmtSlot(best.slot) : "—", d: best ? `平均 ${best.avg.toFixed(1)} 台，借不到 ${pct(best.pLow)}` : "" },
-    { k: "資料天數", v: dates.length + " 天", d: dates.length ? `${dates[0]} ～ ${dates.at(-1)}` : "" },
+/* ---------- 即時卡片 ---------- */
+function statusOf(b) {
+  if (b <= 1) return { cls: "bad", txt: "✕ 幾乎沒車" };
+  if (b <= 3) return { cls: "mid", txt: "△ 偏少" };
+  return { cls: "good", txt: "✓ 充足" };
+}
+function usualNow(id) {
+  const now = new Date(), slot = Math.floor((now.getHours() * 60 + now.getMinutes()) / SLOT) * SLOT;
+  const rs = ROWS.filter(r => r.id === id && r.dow === now.getDay() && r.slot === slot && r.date !== localDate(now));
+  if (!rs.length) return "";
+  return `平常週${DAYS[now.getDay()]}這時段約 ${f1(rs.reduce((s, r) => s + r.bikes, 0) / rs.length)} 台`;
+}
+function localDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+
+function capbar(v) {
+  const cap = Math.max(1, v.yb2 + v.eyb + v.empty);
+  return `<div class="capbar" aria-hidden="true">
+    <i style="flex:${v.yb2 / cap};background:var(--s-yb2)"></i>
+    <i style="flex:${v.eyb / cap};background:var(--s-eyb)"></i>
+    <i style="flex:${v.empty / cap};background:var(--s-empty)"></i></div>`;
+}
+
+function renderLive() {
+  if (!LIVE) return;
+  const at = Object.values(LIVE).map(v => v.at).sort().at(-1) || "";
+  $("live-time").textContent = `${LIVE_SRC}・${at.slice(5, 16)}`;
+  $("live").innerHTML = GROUPS.map(g => `<h3>${g.title}</h3><div class="cards">` + g.ids.map(id => {
+    const v = LIVE[id];
+    if (!v) return `<button class="card" type="button" data-id="${id}"><div class="name">${NAMES[id]}</div><div class="muted">沒有資料</div></button>`;
+    const st = statusOf(v.bikes);
+    return `<button class="card" type="button" data-id="${id}" aria-label="${NAMES[id]}，可借 ${v.bikes} 台，查看詳細">
+      <div class="name"><span>${NAMES[id]}</span><span class="chev">›</span></div>
+      <div class="big"><span class="n">${v.bikes}</span><span class="u">台可借</span><span class="status ${st.cls}">${st.txt}</span></div>
+      ${capbar(v)}
+      <div class="breakdown">
+        <span><i class="dot" style="background:var(--s-yb2)"></i>2.0 <b>${v.yb2}</b></span>
+        <span><i class="dot" style="background:var(--s-eyb)"></i>2.0E <b>${v.eyb}</b></span>
+        <span><i class="dot" style="background:var(--s-empty)"></i>空位 <b>${v.empty}</b></span>
+      </div>
+      <div class="usual">${usualNow(id)}</div>
+    </button>`;
+  }).join("") + `</div>`).join("");
+}
+
+/* ---------- 篩選 chips ---------- */
+function chips(el, items, cur, onPick) {
+  el.innerHTML = items.map(it => `<button class="chip" type="button" aria-pressed="${String(it.value) === String(cur)}" data-v="${it.value}">${it.label}</button>`).join("");
+  el.onclick = e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    const v = b.dataset.v; onPick(v === "all" || isNaN(v) ? v : +v);
+  };
+}
+const dayItems = () => [...DAY_ORDER.map(d => ({ value: d, label: `週${DAYS[d]}<span class="cnt">${dayCount(d)}天</span>` })), { value: "all", label: `全部<span class="cnt">${dayCount("all")}天</span>` }];
+
+function renderControls() {
+  chips($("c-day"), dayItems(), state.day, v => { state.day = v; store.set("day", v); state.cell = null; renderControls(); renderHeat(); });
+  chips($("c-range"), RANGES.map(r => ({ value: r.key, label: r.label })), state.range, v => { state.range = v; store.set("range", v); state.cell = null; renderControls(); renderHeat(); });
+  chips($("c-metric"), METRICS.map(m => ({ value: m.key, label: m.label })), state.metric, v => { state.metric = v; store.set("metric", v); renderControls(); renderHeat(); });
+}
+
+/* ---------- 熱力圖 ---------- */
+const BIN_COUNT = [0, 1, 2, 4, 6, 10, 20]; // 車數/空位分級下限
+function binOf(metric, v) {
+  if (metric === "pBorrow") return Math.min(6, Math.floor(v * 7));
+  let b = 0; BIN_COUNT.forEach((t, i) => { if (v >= t) b = i; }); return b;
+}
+function legendHTML(metric, ramp) {
+  const labels = metric === "pBorrow" ? ["0%", "100%"] : ["0", "20+"];
+  const unit = metric === "empty" ? "空位" : metric === "bikes" ? "台" : "";
+  return `${labels[0]}<span class="ramp">${ramp.map(c => `<i style="background:${c}"></i>`).join("")}</span>${labels[1]} ${unit}
+    <span><span class="ramp"><i style="background:var(--empty-cell)"></i></span>沒有資料</span>`;
+}
+
+function renderHeat() {
+  let day = state.day, notice = "";
+  if (!rowsForDay(day).length) {
+    notice = day === "all" ? "還沒有任何資料。" : `還沒有週${DAYS[day]}的資料，先顯示全部日期的平均。`;
+    day = "all";
+  }
+  $("heat-notice").hidden = !notice; $("heat-notice").textContent = notice;
+  const agg = aggregate(rowsForDay(day));
+  const R = RANGES.find(r => r.key === state.range) || RANGES[0];
+  const slots = []; for (let s = R.a * 60; s < R.b * 60; s += SLOT) slots.push(s);
+  const ramp = [1,2,3,4,5,6,7].map(i => css("--seq-" + i));
+  $("heat-legend").innerHTML = legendHTML(state.metric, ramp);
+
+  const el = $("heat");
+  el.style.gridTemplateColumns = `max-content repeat(${slots.length}, 22px)`;
+  const every = slots.length > 48 ? 12 : 4;
+  let h = `<div class="lab" style="cursor:default"></div>` + slots.map((s, j) =>
+    `<div class="tick">${j % every === 0 ? hm(s).replace(":00", "") + (s % 60 ? "" : "時") : ""}</div>`).join("");
+  for (const g of GROUPS) {
+    h += `<div class="grp">${g.title}</div>`;
+    for (const id of g.ids) {
+      h += `<div class="lab" data-open="${id}" role="button" tabindex="0">${NAMES[id]}</div>`;
+      for (const s of slots) {
+        const a = agg.get(id + "|" + s);
+        const bg = a ? ramp[binOf(state.metric, a[state.metric])] : "var(--empty-cell)";
+        const sel = state.cell === id + "|" + s ? " sel" : "";
+        h += `<button class="cell${sel}" type="button" style="background:${bg}" data-k="${id}|${s}" aria-label="${NAMES[id]} ${hm(s)}"></button>`;
+      }
+    }
+  }
+  el.innerHTML = h;
+  el._agg = agg; el._day = day;
+  if (state.cell) showCell(state.cell); else $("heat-readout").innerHTML = "把滑鼠移到（手機點一下）格子上看數字；點站名看那一站的詳細圖表。";
+}
+
+function showCell(k) {
+  const el = $("heat"), a = el._agg.get(k), [id, s] = k.split("|");
+  const when = `${el._day === "all" ? "全部日期" : "週" + DAYS[el._day]} ${hm(+s)}–${hm(+s + SLOT)}`;
+  $("heat-readout").innerHTML = a
+    ? `<b>${NAMES[id]}</b>・${when}<br>借得到 <b>${pct(a.pBorrow)}</b>・平均可借 <b>${f1(a.bikes)}</b> 台（2.0 ${f1(a.yb2)}／2.0E ${f1(a.eyb)}）・空位 <b>${f1(a.empty)}</b>・最少 ${a.min} 台・${a.days} 天`
+    : `<b>${NAMES[id]}</b>・${when}：沒有資料`;
+}
+
+$("heat").addEventListener("pointerover", e => { const c = e.target.closest(".cell"); if (c && e.pointerType === "mouse") showCell(c.dataset.k); });
+$("heat").addEventListener("click", e => {
+  const c = e.target.closest(".cell");
+  if (c) {
+    const prev = $("heat").querySelector(".cell.sel"); if (prev) prev.classList.remove("sel");
+    state.cell = c.dataset.k; c.classList.add("sel"); showCell(c.dataset.k); return;
+  }
+  const l = e.target.closest("[data-open]"); if (l) openDetail(l.dataset.open);
+});
+$("heat").addEventListener("keydown", e => { const l = e.target.closest("[data-open]"); if (l && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDetail(l.dataset.open); } });
+$("live").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openDetail(c.dataset.id); });
+
+/* ---------- 詳細面板 ---------- */
+function openDetail(id) {
+  state.station = id;
+  state.dDay = rowsForDay(state.day).some(r => r.id === id) ? state.day : "all";
+  renderDetail();
+  if (!$("dlg").open) $("dlg").showModal();
+}
+$("dlg-close").onclick = () => $("dlg").close();
+$("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
+
+function renderDetail() {
+  const id = state.station, v = LIVE && LIVE[id];
+  $("dlg-title").textContent = NAMES[id];
+  $("dlg-sub").textContent = v ? `${LIVE_SRC}・${String(v.at).slice(5, 16)}・共 ${v.cap} 位` : "";
+  $("dlg-live").innerHTML = v ? `
+    <div><span class="k">可借</span><span class="v">${v.bikes}</span></div>
+    <div><span class="k"><i class="dot" style="background:var(--s-yb2)"></i>2.0</span><span class="v">${v.yb2}</span></div>
+    <div><span class="k"><i class="dot" style="background:var(--s-eyb)"></i>2.0E</span><span class="v">${v.eyb}</span></div>
+    <div><span class="k"><i class="dot" style="background:var(--s-empty)"></i>空位</span><span class="v">${v.empty}</span></div>` : "";
+  chips($("d-day"), dayItems(), state.dDay, d => { state.dDay = d; renderDetail(); });
+  renderDetailChart();
+}
+
+function renderDetailChart() {
+  const id = state.station;
+  let day = state.dDay;
+  const rows = rowsForDay(day).filter(r => r.id === id);
+  if (!rows.length) {
+    $("d-chart").innerHTML = `<div class="empty-msg">${day === "all" ? "還沒有資料" : `還沒有週${DAYS[day]}的資料`}。</div>`;
+    $("d-table").innerHTML = ""; $("d-readout").textContent = ""; return;
+  }
+  const agg = aggregate(rows);
+  const smin = Math.max(0, Math.min(...rows.map(r => r.slot)) - 60), smax = Math.max(...rows.map(r => r.slot)) + 60;
+  const a0 = Math.min(6 * 60, Math.floor(smin / 60) * 60), b0 = Math.max(24 * 60 - SLOT, smax);
+  const slots = []; for (let s = a0; s <= Math.min(b0, 24 * 60 - SLOT); s += SLOT) slots.push(s);
+  const pts = slots.map(s => agg.get(id + "|" + s) || null);
+  const series = [
+    { f: "yb2", c: css("--s-yb2"), w: 2.5, label: "2.0" },
+    { f: "eyb", c: css("--s-eyb"), w: 2.5, label: "2.0E" },
+    { f: "empty", c: css("--s-empty-line"), w: 2, label: "空位" },
   ];
-  $("tiles").innerHTML = tiles.map(t => `<div class="tile"><div class="k">${t.k}</div><div class="v">${t.v}</div><div class="d ${t.cls||""}">${t.d}</div></div>`).join("");
-}
-
-function niceMax(v) { if (v <= 5) return 5; if (v <= 10) return 10; return Math.ceil(v/10)*10; }
-
-function renderLine(agg, station, r0, r1, dates) {
-  const slots = [];
-  for (let s = r0; s < r1; s += SLOT) slots.push(s);
-  const pts = slots.map(s => agg.get(station + "|" + s) || null);
-  const has = pts.filter(Boolean);
-  if (!has.length) { $("line").innerHTML = `<div class="empty">這個時間範圍還沒有資料。</div>`; $("line-table").innerHTML = ""; $("line-legend").innerHTML=""; return; }
-  const W = 960, H = 300, L = 40, R = 16, T = 12, B = 28;
-  const ymax = niceMax(Math.max(...has.flatMap(a => [a.avg, ...a.samples])));
-  const x = s => L + (s - r0) / (r1 - r0 - SLOT || 1) * (W - L - R);
+  const narrow = $("d-chart").clientWidth < 520;
+  const W = narrow ? 560 : 840, H = narrow ? 300 : 300, L = 34, Rm = 12, T = 10, B = 26;
+  const vmax = Math.max(5, ...pts.filter(Boolean).flatMap(p => [p.yb2, p.eyb, p.empty]));
+  const ymax = vmax <= 5 ? 5 : vmax <= 10 ? 10 : Math.ceil(vmax / 10) * 10;
+  const step = ymax <= 5 ? 1 : ymax <= 10 ? 2 : ymax / 5;
+  const x = s => L + (s - slots[0]) / Math.max(1, slots.at(-1) - slots[0]) * (W - L - Rm);
   const y = v => T + (1 - v / ymax) * (H - T - B);
-  const step = ymax <= 10 ? (ymax <= 5 ? 1 : 2) : ymax/5;
   let g = "";
-  for (let v = 0; v <= ymax; v += step)
-    g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?css("--axis"):css("--grid")}" stroke-width="1"/>
-          <text class="axis-label" x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-  const hourEvery = (r1 - r0) > 12*60 ? 180 : 60;
-  for (const s of slots) if (s % hourEvery === 0)
-    g += `<text class="axis-label" x="${x(s)}" y="${H-8}" text-anchor="middle">${fmtSlot(s)}</text>`;
-  // 只剩 1 台參考線
-  g += `<line x1="${L}" x2="${W-R}" y1="${y(1)}" y2="${y(1)}" stroke="${css("--critical")}" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/>
-        <text class="axis-label" x="${W-R}" y="${y(1)-5}" text-anchor="end">1 台</text>`;
-  const path = getter => { let d = "", pen = false; slots.forEach((s,i) => { const v = getter(pts[i]); if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(s).toFixed(1) + " " + y(v).toFixed(1); pen = true; }); return d; };
-  for (const d of dates)
-    g += `<path d="${path(a => a && a.dayVals.has(d) ? a.dayVals.get(d) : null)}" fill="none" stroke="${css("--day-line")}" stroke-width="1.5" stroke-linejoin="round"/>`;
-  g += `<path d="${path(a => a ? a.avg : null)}" fill="none" stroke="${css("--series-1")}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-  slots.forEach((s,i) => { if (pts[i] && (!pts[i-1] || !pts[i+1])) g += `<circle cx="${x(s)}" cy="${y(pts[i].avg)}" r="4" fill="${css("--series-1")}" stroke="${css("--surface-1")}" stroke-width="2"/>`; });
-  g += `<line id="xh" y1="${T}" y2="${H-B}" stroke="${css("--axis")}" stroke-width="1" visibility="hidden"/>
-        <circle id="xd" r="5" fill="${css("--series-1")}" stroke="${css("--surface-1")}" stroke-width="2" visibility="hidden"/>
-        <rect id="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
-  $("line").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${station} 每 15 分鐘平均可借車數">${g}</svg>`;
-  $("line-legend").innerHTML = `<span><i class="sw" style="background:var(--series-1);height:3px"></i>平均</span>
-    <span><i class="sw" style="background:var(--day-line)"></i>個別日期（${dates.length} 天）</span>
-    <span><i class="sw" style="background:var(--critical)"></i>只剩 1 台</span>`;
-  const svg = $("line").querySelector("svg"), hit = svg.querySelector("#hit"), xh = svg.querySelector("#xh"), xd = svg.querySelector("#xd");
-  hit.addEventListener("mousemove", e => {
+  for (let v = 0; v <= ymax + 1e-9; v += step)
+    g += `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? css("--axis") : css("--grid")}"/><text class="axis-label" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  const every = narrow ? 240 : 120;
+  for (const s of slots) if (s % every === 0) g += `<text class="axis-label" x="${x(s)}" y="${H - 6}" text-anchor="middle">${s / 60}時</text>`;
+  g += `<line x1="${L}" x2="${W - Rm}" y1="${y(1)}" y2="${y(1)}" stroke="${css("--critical")}" stroke-dasharray="4 4" opacity=".6"/>`;
+  for (const sr of series) {
+    let d = "", pen = false;
+    slots.forEach((s, i) => { const p = pts[i]; if (!p) { pen = false; return; } d += (pen ? "L" : "M") + x(s).toFixed(1) + " " + y(p[sr.f]).toFixed(1); pen = true; });
+    g += `<path d="${d}" fill="none" stroke="${sr.c}" stroke-width="${sr.w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    slots.forEach((s, i) => { const p = pts[i]; if (p && !pts[i - 1] && !pts[i + 1]) g += `<circle cx="${x(s)}" cy="${y(p[sr.f])}" r="4" fill="${sr.c}" stroke="${css("--surface-1")}" stroke-width="2"/>`; });
+  }
+  g += `<line id="d-xh" y1="${T}" y2="${H - B}" stroke="${css("--axis")}" visibility="hidden"/>`;
+  g += series.map((sr, i) => `<circle id="d-pt${i}" r="4.5" fill="${sr.c}" stroke="${css("--surface-1")}" stroke-width="2" visibility="hidden"/>`).join("");
+  g += `<rect id="d-hit" x="${L}" y="0" width="${W - L - Rm}" height="${H}" fill="transparent"/>`;
+  $("d-chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${NAMES[id]} 各時段平均 2.0、2.0E 與空位">${g}</svg>`;
+
+  const svg = $("d-chart").querySelector("svg");
+  const dayTxt = day === "all" ? "全部日期" : "週" + DAYS[day];
+  const base = `${dayTxt}平均，每 15 分鐘一格。滑過或按住圖表看各時段數字。`;
+  $("d-readout").textContent = base;
+  const move = e => {
     const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
     const lx = p.matrixTransform(svg.getScreenCTM().inverse()).x;
-    let i = Math.round((lx - L) / (W - L - R) * (slots.length - 1));
-    i = Math.max(0, Math.min(slots.length - 1, i));
-    const a = pts[i], s = slots[i];
+    const i = Math.max(0, Math.min(slots.length - 1, Math.round((lx - L) / (W - L - Rm) * (slots.length - 1))));
+    const s = slots[i], a = pts[i], xh = svg.querySelector("#d-xh");
     xh.setAttribute("x1", x(s)); xh.setAttribute("x2", x(s)); xh.setAttribute("visibility", "visible");
-    if (!a) { xd.setAttribute("visibility","hidden"); showTip(e, `<b>${fmtSlot(s)}</b><div class="row"><span>沒有資料</span><span></span></div>`); return; }
-    xd.setAttribute("cx", x(s)); xd.setAttribute("cy", y(a.avg)); xd.setAttribute("visibility","visible");
-    let html = `<b>${fmtSlot(s)}–${fmtSlot(s+SLOT)}</b>` + row("平均", a.avg.toFixed(1) + " 台") + row("最少", a.min + " 台") + row("借不到（≤1）", pct(a.pLow));
-    for (const [d,v] of [...a.dayVals].sort()) html += row(d.slice(5), v.toFixed(1));
-    showTip(e, html);
+    series.forEach((sr, k) => { const c = svg.querySelector("#d-pt" + k); if (a) { c.setAttribute("cx", x(s)); c.setAttribute("cy", y(a[sr.f])); c.setAttribute("visibility", "visible"); } else c.setAttribute("visibility", "hidden"); });
+    $("d-readout").innerHTML = a
+      ? `<b>${hm(s)}</b>　2.0 <b>${f1(a.yb2)}</b>　2.0E <b>${f1(a.eyb)}</b>　空位 <b>${f1(a.empty)}</b>　借得到 <b>${pct(a.pBorrow)}</b>　<span class="muted">${a.days} 天</span>`
+      : `<b>${hm(s)}</b>　沒有資料`;
+  };
+  const hit = svg.querySelector("#d-hit");
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerdown", move);
+  hit.addEventListener("pointerleave", () => {
+    svg.querySelector("#d-xh").setAttribute("visibility", "hidden");
+    series.forEach((_, k) => svg.querySelector("#d-pt" + k).setAttribute("visibility", "hidden"));
+    $("d-readout").textContent = base;
   });
-  hit.addEventListener("mouseleave", () => { hideTip(); xh.setAttribute("visibility","hidden"); xd.setAttribute("visibility","hidden"); });
-  $("line-table").innerHTML = `<table><tr><th>時段</th><th>平均</th><th>最少</th><th>借不到</th><th>天數</th></tr>` +
-    slots.map((s,i) => pts[i] ? `<tr><td>${fmtSlot(s)}</td><td>${pts[i].avg.toFixed(1)}</td><td>${pts[i].min}</td><td>${pct(pts[i].pLow)}</td><td>${pts[i].days}</td></tr>` : "").join("") + `</table>`;
+
+  $("d-table").innerHTML = `<table><tr><th>時段</th><th>2.0</th><th>2.0E</th><th>空位</th><th>借得到</th><th>天數</th></tr>` +
+    slots.map((s, i) => pts[i] ? `<tr><td>${hm(s)}</td><td>${f1(pts[i].yb2)}</td><td>${f1(pts[i].eyb)}</td><td>${f1(pts[i].empty)}</td><td>${pct(pts[i].pBorrow)}</td><td>${pts[i].days}</td></tr>` : "").join("") + `</table>`;
 }
 
-function renderHeat(agg, r0, r1) {
-  const slots = []; for (let s = r0; s < r1; s += SLOT) slots.push(s);
-  const names = ORDER.filter(n => [...agg.values()].some(a => a.name === n));
-  const cw = 14, ch = 22, gap = 2, L = 140, T = 22;
-  const W = L + slots.length * (cw + gap), H = T + names.length * (ch + gap);
-  const ramp = [1,2,3,4,5,6,7].map(i => css("--seq-" + i));
-  const colorOf = p => ramp[Math.min(6, Math.floor(p * 7))];
-  let g = "";
-  const hourEvery = slots.length > 48 ? 180 : 60;
-  slots.forEach((s,j) => { if (s % hourEvery === 0) g += `<text class="axis-label" x="${L + j*(cw+gap)}" y="12">${fmtSlot(s)}</text>`; });
-  names.forEach((n,i) => {
-    const yy = T + i*(ch+gap);
-    g += `<text x="${L-10}" y="${yy + ch/2 + 4}" text-anchor="end" font-size="12" fill="${css("--text-secondary")}">${n}</text>`;
-    slots.forEach((s,j) => {
-      const a = agg.get(n + "|" + s);
-      const fill = a ? colorOf(1 - a.pLow) : css("--empty-cell");
-      g += `<rect x="${L + j*(cw+gap)}" y="${yy}" width="${cw}" height="${ch}" rx="2" fill="${fill}" data-k="${n}|${s}"/>`;
-    });
-  });
-  $("heat").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;max-width:none" role="img" aria-label="各站各時段至少 2 台可借的機率">${g}</svg>`;
-  $("heat-legend").innerHTML = `0%<span class="ramp">${ramp.map(c => `<i style="background:${c}"></i>`).join("")}</span>100%
-    <span style="margin-left:12px"><span class="ramp"><i style="background:var(--empty-cell)"></i></span>沒有資料</span>`;
-  const svg = $("heat").querySelector("svg");
-  svg.addEventListener("mousemove", e => {
-    const k = e.target.dataset && e.target.dataset.k;
-    if (!k) return hideTip();
-    const [n, s] = k.split("|"); const a = agg.get(k);
-    showTip(e, `<b>${n}</b><br>${fmtSlot(+s)}–${fmtSlot(+s+SLOT)}` + (a
-      ? row("至少 2 台", pct(1 - a.pLow)) + row("平均", a.avg.toFixed(1) + " 台") + row("最少", a.min + " 台") + row("天數", a.days)
-      : row("沒有資料", "")));
-  });
-  svg.addEventListener("mouseleave", hideTip);
-  svg.addEventListener("click", e => { const k = e.target.dataset && e.target.dataset.k; if (k) { $("f-station").value = k.split("|")[0]; render(); } });
-}
-
+/* ---------- 啟動 ---------- */
 async function init() {
-  for (let h = 0; h < 24; h++) $("f-hour").add(new Option(`${h}:00–${h+1}:00`, h, false, h === 19));
-  ORDER.forEach(n => $("f-station").add(new Option(n, n)));
-  try {
-    const res = await fetch("data/ubike_log.csv?t=" + Date.now());
-    if (!res.ok) throw new Error(res.status);
-    ROWS = parseCSV(await res.text());
-  } catch (e) { $("meta").textContent = "資料載入失敗：" + e.message; return; }
-  const last = ROWS.length ? ROWS.reduce((a,b) => (a.date + fmtSlot(a.slot)) > (b.date + fmtSlot(b.slot)) ? a : b) : null;
+  try { await loadHistory(); }
+  catch (e) { $("meta").textContent = "歷史資料載入失敗：" + e.message; }
   const nDates = new Set(ROWS.map(r => r.date)).size;
-  $("meta").textContent = `竹蓮國小 → 新竹火車站，還有清大各站。目前共 ${nDates} 天、${ROWS.length.toLocaleString()} 筆資料` + (last ? `，最後一筆約 ${last.date} ${fmtSlot(last.slot)}。` : "。");
-  ["f-day","f-station","f-hour","f-range"].forEach(id => $(id).addEventListener("change", render));
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
-  render();
+  const last = ROWS.reduce((m, r) => r.ts > m ? r.ts : m, "");
+  $("meta").textContent = `竹蓮國小 → 新竹火車站，加上清大各站。已記錄 ${nDates} 天` + (last ? `，最後一筆 ${last.slice(5, 16)}` : "");
+  renderControls();
+  renderHeat();
+  await loadLive();
 }
+$("refresh").onclick = loadLive;
+document.addEventListener("visibilitychange", () => { if (!document.hidden && LIVE_SRC) loadLive(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderLive(); renderHeat(); if ($("dlg").open) renderDetail(); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if ($("dlg").open) renderDetailChart(); }, 200); });
 init();
 </script>
 </body>
