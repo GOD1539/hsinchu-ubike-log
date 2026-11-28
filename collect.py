@@ -1,5 +1,5 @@
-"""每次執行抓一次 YouBike 2.0 即時資料，把指定站點附加到 data/ubike_log.csv。
-由 Windows 工作排程器每 5 分鐘呼叫一次。"""
+"""每次執行抓一次 YouBike 2.0 即時資料，把指定站點附加到 data/log/YYYY-MM.csv（每月一個檔）。
+由 GitHub Actions 每 5 分鐘呼叫一次。"""
 import csv
 import json
 import os
@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 TW = timezone(timedelta(hours=8))  # GitHub 雲端主機是 UTC，固定用台灣時間記錄
 API = "https://apis.youbike.com.tw/json/station-yb2.json"
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "data", "ubike_log.csv")
+LOG_DIR = os.path.join(HERE, "data", "log")
 
 STATIONS = {
     # 出發
@@ -38,7 +38,9 @@ def main():
     with urllib.request.urlopen(req, timeout=60) as r:
         data = json.load(r)
 
-    now = datetime.now(TW).strftime("%Y-%m-%d %H:%M:%S")
+    now_dt = datetime.now(TW)
+    now = now_dt.strftime("%Y-%m-%d %H:%M:%S")
+    out = os.path.join(LOG_DIR, now_dt.strftime("%Y-%m") + ".csv")
     rows = []
     for s in data:
         no = s.get("station_no")
@@ -58,9 +60,9 @@ def main():
             "updated_at": s.get("updated_at"),
         })
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    new = not os.path.exists(OUT)
-    with open(OUT, "a", newline="", encoding="utf-8-sig") as f:
+    os.makedirs(LOG_DIR, exist_ok=True)
+    new = not os.path.exists(out)
+    with open(out, "a", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         if new:
             w.writeheader()

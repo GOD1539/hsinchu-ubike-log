@@ -7,12 +7,13 @@
 """
 import argparse
 import csv
+import glob
 import os
 from collections import defaultdict
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOG = os.path.join(HERE, "data", "ubike_log.csv")
+LOG_GLOB = os.path.join(HERE, "data", "log", "*.csv")
 WEEKDAYS = "一二三四五六日"
 
 
@@ -29,7 +30,8 @@ def main():
     # (站名, 時段) -> list of bikes ; 也記錄有幾天的資料
     agg = defaultdict(list)
     days = set()
-    with open(LOG, encoding="utf-8-sig") as f:
+    for path in sorted(glob.glob(LOG_GLOB)):
+      with open(path, encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
             t = datetime.strptime(r["fetched_at"], "%Y-%m-%d %H:%M:%S")
             if not a.all_days and t.weekday() != a.weekday:

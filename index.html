@@ -175,6 +175,7 @@ th:first-child, td:first-child { text-align: left; }
     <h2>什麼時候比較好借／好還？</h2>
   </div>
   <div class="controls">
+    <div class="row"><span class="chip-label">期間</span><div class="chips" id="c-period"></div></div>
     <div class="row"><span class="chip-label">星期</span><div class="chips" id="c-day"></div></div>
     <div class="row"><span class="chip-label">時段</span><div class="chips" id="c-range"></div></div>
     <div class="row"><span class="chip-label">看</span><div class="chips" id="c-metric"></div></div>
@@ -249,8 +250,10 @@ const store = {
   set(k, v) { try { localStorage.setItem("ubike:" + k, JSON.stringify(v)); } catch {} },
 };
 
-let ROWS = [], LIVE = null, LIVE_SRC = "";
+let SUM = null, LIVE = null, LIVE_SRC = "";
+const PERIODS = [{ key: "recent", label: "近 8 週" }, { key: "all", label: "全部期間" }];
 const state = {
+  period: store.get("period", "recent"),
   day: store.get("day", 5),            // 0-6 或 "all"
   range: store.get("range", "eve"),
   metric: store.get("metric", "pBorrow"),
@@ -259,54 +262,23 @@ const state = {
   dDay: null,
 };
 
-/* ---------- 資料 ---------- */
-function parseCSV(text) {
-  const lines = text.replace(/^﻿/, "").trim().split(/\r?\n/);
-  const head = lines.shift().split(",");
-  const out = [];
-  for (const l of lines) {
-    const c = l.split(","), o = {};
-    head.forEach((h, i) => o[h] = c[i]);
-    if (!o.fetched_at || !NAMES[o.station_no]) continue;
-    const [d, t] = o.fetched_at.split(" ");
-    const [hh, mm] = t.split(":").map(Number);
-    const [y, mo, da] = d.split("-").map(Number);
-    out.push({
-      ts: o.fetched_at, date: d, dow: new Date(y, mo - 1, da).getDay(),
-      slot: Math.floor((hh * 60 + mm) / SLOT) * SLOT, id: o.station_no,
-      bikes: +o.bikes, yb2: +o.yb2, eyb: +o.eyb, empty: +o.empty_spaces, cap: +o.parking_spaces,
-    });
-  }
-  return out;
+/* ---------- 資料（summary.json 由 build_summary.py 在雲端預先算好） ---------- */
+const period = (p = state.period) => (SUM && SUM.periods[p]) || { days: {}, cells: {} };
+// 回傳某星期×站點×時段的統計；day 為 0-6 或 "all"
+function cell(day, id, slot, p) {
+  const c = period(p).cells[`${day}|${id}|${slot}`];
+  return c ? { bikes: c[0], yb2: c[1], eyb: c[2], empty: c[3], pBorrow: c[4], min: c[5], days: c[6] } : null;
 }
-
-// (站, 時段) 彙總；每天先平均再跨天平均，讓每一天權重相同
-function aggregate(rows) {
-  const m = new Map();
-  for (const r of rows) {
-    const k = r.id + "|" + r.slot;
-    let a = m.get(k);
-    if (!a) m.set(k, a = { id: r.id, slot: r.slot, n: 0, low: 0, min: Infinity, byDate: new Map() });
-    a.n++; if (r.bikes <= 1) a.low++; a.min = Math.min(a.min, r.bikes);
-    let d = a.byDate.get(r.date);
-    if (!d) a.byDate.set(r.date, d = { n: 0, bikes: 0, yb2: 0, eyb: 0, empty: 0 });
-    d.n++; d.bikes += r.bikes; d.yb2 += r.yb2; d.eyb += r.eyb; d.empty += r.empty;
-  }
-  for (const a of m.values()) {
-    const days = [...a.byDate.values()];
-    for (const f of ["bikes","yb2","eyb","empty"]) a[f] = days.reduce((s, d) => s + d[f] / d.n, 0) / days.length;
-    a.days = days.length;
-    a.pBorrow = 1 - a.low / a.n;
-  }
-  return m;
+const dayCount = day => period().days[String(day)] || 0;
+function hasStation(day, id) {
+  const pre = `${day}|${id}|`;
+  return Object.keys(period().cells).some(k => k.startsWith(pre));
 }
-const rowsForDay = day => day === "all" ? ROWS : ROWS.filter(r => r.dow === day);
-const dayCount = day => new Set(rowsForDay(day).map(r => r.date)).size;
 
 async function loadHistory() {
-  const res = await fetch("data/ubike_log.csv?t=" + Date.now());
+  const res = await fetch("summary.json?t=" + Date.now());
   if (!res.ok) throw new Error("HTTP " + res.status);
-  ROWS = parseCSV(await res.text());
+  SUM = await res.json();
 }
 
 async function loadLive() {
@@ -323,8 +295,7 @@ async function loadLive() {
     LIVE_SRC = "即時";
   } catch (e) {
     // 抓不到即時資料就用歷史紀錄的最後一筆
-    LIVE = {}; let last = "";
-    for (const r of ROWS) { LIVE[r.id] = { ...r, at: r.ts }; if (r.ts > last) last = r.ts; }
+    LIVE = (SUM && SUM.last) || {};
     LIVE_SRC = "最近一筆紀錄";
   }
   $("refresh").disabled = false; $("refresh").textContent = "↻ 更新即時資料";
@@ -340,11 +311,10 @@ function statusOf(b) {
 }
 function usualNow(id) {
   const now = new Date(), slot = Math.floor((now.getHours() * 60 + now.getMinutes()) / SLOT) * SLOT;
-  const rs = ROWS.filter(r => r.id === id && r.dow === now.getDay() && r.slot === slot && r.date !== localDate(now));
-  if (!rs.length) return "";
-  return `平常週${DAYS[now.getDay()]}這時段約 ${f1(rs.reduce((s, r) => s + r.bikes, 0) / rs.length)} 台`;
+  const c = cell(now.getDay(), id, slot);
+  if (!c) return "";
+  return `平常週${DAYS[now.getDay()]}這時段約 ${f1(c.bikes)} 台（${c.days} 天）`;
 }
-function localDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 
 function capbar(v) {
   const cap = Math.max(1, v.yb2 + v.eyb + v.empty);
@@ -387,6 +357,7 @@ function chips(el, items, cur, onPick) {
 const dayItems = () => [...DAY_ORDER.map(d => ({ value: d, label: `週${DAYS[d]}<span class="cnt">${dayCount(d)}天</span>` })), { value: "all", label: `全部<span class="cnt">${dayCount("all")}天</span>` }];
 
 function renderControls() {
+  chips($("c-period"), PERIODS.map(p => ({ value: p.key, label: p.label })), state.period, v => { state.period = v; store.set("period", v); state.cell = null; renderControls(); renderHeat(); renderLive(); });
   chips($("c-day"), dayItems(), state.day, v => { state.day = v; store.set("day", v); state.cell = null; renderControls(); renderHeat(); });
   chips($("c-range"), RANGES.map(r => ({ value: r.key, label: r.label })), state.range, v => { state.range = v; store.set("range", v); state.cell = null; renderControls(); renderHeat(); });
   chips($("c-metric"), METRICS.map(m => ({ value: m.key, label: m.label })), state.metric, v => { state.metric = v; store.set("metric", v); renderControls(); renderHeat(); });
@@ -407,12 +378,11 @@ function legendHTML(metric, ramp) {
 
 function renderHeat() {
   let day = state.day, notice = "";
-  if (!rowsForDay(day).length) {
-    notice = day === "all" ? "還沒有任何資料。" : `還沒有週${DAYS[day]}的資料，先顯示全部日期的平均。`;
+  if (!dayCount(day)) {
+    notice = day === "all" ? "這個期間還沒有任何資料。" : `還沒有週${DAYS[day]}的資料，先顯示全部日期的平均。`;
     day = "all";
   }
   $("heat-notice").hidden = !notice; $("heat-notice").textContent = notice;
-  const agg = aggregate(rowsForDay(day));
   const R = RANGES.find(r => r.key === state.range) || RANGES[0];
   const slots = []; for (let s = R.a * 60; s < R.b * 60; s += SLOT) slots.push(s);
   const ramp = [1,2,3,4,5,6,7].map(i => css("--seq-" + i));
@@ -428,7 +398,7 @@ function renderHeat() {
     for (const id of g.ids) {
       h += `<div class="lab" data-open="${id}" role="button" tabindex="0">${NAMES[id]}</div>`;
       for (const s of slots) {
-        const a = agg.get(id + "|" + s);
+        const a = cell(day, id, s);
         const bg = a ? ramp[binOf(state.metric, a[state.metric])] : "var(--empty-cell)";
         const sel = state.cell === id + "|" + s ? " sel" : "";
         h += `<button class="cell${sel}" type="button" style="background:${bg}" data-k="${id}|${s}" aria-label="${NAMES[id]} ${hm(s)}"></button>`;
@@ -436,12 +406,12 @@ function renderHeat() {
     }
   }
   el.innerHTML = h;
-  el._agg = agg; el._day = day;
+  el._day = day;
   if (state.cell) showCell(state.cell); else $("heat-readout").innerHTML = "把滑鼠移到（手機點一下）格子上看數字；點站名看那一站的詳細圖表。";
 }
 
 function showCell(k) {
-  const el = $("heat"), a = el._agg.get(k), [id, s] = k.split("|");
+  const el = $("heat"), [id, s] = k.split("|"), a = cell(el._day, id, +s);
   const when = `${el._day === "all" ? "全部日期" : "週" + DAYS[el._day]} ${hm(+s)}–${hm(+s + SLOT)}`;
   $("heat-readout").innerHTML = a
     ? `<b>${NAMES[id]}</b>・${when}<br>借得到 <b>${pct(a.pBorrow)}</b>・平均可借 <b>${f1(a.bikes)}</b> 台（2.0 ${f1(a.yb2)}／2.0E ${f1(a.eyb)}）・空位 <b>${f1(a.empty)}</b>・最少 ${a.min} 台・${a.days} 天`
@@ -463,7 +433,7 @@ $("live").addEventListener("click", e => { const c = e.target.closest(".card"); 
 /* ---------- 詳細面板 ---------- */
 function openDetail(id) {
   state.station = id;
-  state.dDay = rowsForDay(state.day).some(r => r.id === id) ? state.day : "all";
+  state.dDay = hasStation(state.day, id) ? state.day : "all";
   renderDetail();
   if (!$("dlg").open) $("dlg").showModal();
 }
@@ -486,16 +456,15 @@ function renderDetail() {
 function renderDetailChart() {
   const id = state.station;
   let day = state.dDay;
-  const rows = rowsForDay(day).filter(r => r.id === id);
-  if (!rows.length) {
+  if (!hasStation(day, id)) {
     $("d-chart").innerHTML = `<div class="empty-msg">${day === "all" ? "還沒有資料" : `還沒有週${DAYS[day]}的資料`}。</div>`;
     $("d-table").innerHTML = ""; $("d-readout").textContent = ""; return;
   }
-  const agg = aggregate(rows);
-  const smin = Math.max(0, Math.min(...rows.map(r => r.slot)) - 60), smax = Math.max(...rows.map(r => r.slot)) + 60;
-  const a0 = Math.min(6 * 60, Math.floor(smin / 60) * 60), b0 = Math.max(24 * 60 - SLOT, smax);
-  const slots = []; for (let s = a0; s <= Math.min(b0, 24 * 60 - SLOT); s += SLOT) slots.push(s);
-  const pts = slots.map(s => agg.get(id + "|" + s) || null);
+  // 預設畫 6–24 點；若凌晨也有資料就從 0 點開始
+  let early = false;
+  for (let s = 0; s < 360; s += SLOT) if (cell(day, id, s)) { early = true; break; }
+  const slots = []; for (let s = early ? 0 : 360; s < 24 * 60; s += SLOT) slots.push(s);
+  const pts = slots.map(s => cell(day, id, s));
   const series = [
     { f: "yb2", c: css("--s-yb2"), w: 2.5, label: "2.0" },
     { f: "eyb", c: css("--s-eyb"), w: 2.5, label: "2.0E" },
@@ -557,9 +526,11 @@ function renderDetailChart() {
 async function init() {
   try { await loadHistory(); }
   catch (e) { $("meta").textContent = "歷史資料載入失敗：" + e.message; }
-  const nDates = new Set(ROWS.map(r => r.date)).size;
-  const last = ROWS.reduce((m, r) => r.ts > m ? r.ts : m, "");
-  $("meta").textContent = `竹蓮國小 → 新竹火車站，加上清大各站。已記錄 ${nDates} 天` + (last ? `，最後一筆 ${last.slice(5, 16)}` : "");
+  if (SUM) {
+    const all = SUM.periods.all;
+    $("meta").textContent = `竹蓮國小 → 新竹火車站，加上清大各站。已記錄 ${all.days.all || 0} 天` +
+      (all.from ? `（${all.from} 起）` : "") + (SUM.last_ts ? `，最後一筆 ${SUM.last_ts.slice(5, 16)}` : "");
+  }
   renderControls();
   renderHeat();
   await loadLive();

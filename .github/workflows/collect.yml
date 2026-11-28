@@ -1,11 +1,16 @@
 name: Collect YouBike data
 
 # GitHub 的排程常會延遲或跳過，所以不是每 5 分鐘開一次，
-# 而是每 30 分鐘開一次，每次在裡面每 5 分鐘抓一筆、共 6 筆，再一起 commit。
+# 而是每 30 分鐘開一次，每次在裡面每 5 分鐘抓一筆、共 6 筆，再一起 commit，
+# 最後重新計算統計（summary.json）並部署網頁。
+# 只改網頁或統計程式時（push），只重新部署網頁、不抓資料。
 on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["index.html", "build_summary.py", ".github/workflows/collect.yml"]
 
 # 同一時間只跑一個，避免兩個 job 同時 push 衝突
 concurrency:
@@ -14,33 +19,42 @@ concurrency:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 env:
-  END_DATE: "2026-12-28"   # 台灣時間這天之後自動停止記錄（約一個月）
+  END_DATE: "2027-11-28"   # 台灣時間這天之後自動停止記錄（約一年）
 
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check end date
+      - name: Decide whether to sample
         id: check
         run: |
           today=$(TZ=Asia/Taipei date +%F)
-          if [[ "$today" > "$END_DATE" ]]; then
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            echo "Push event: deploy only."
+            echo "sample=false" >> "$GITHUB_OUTPUT"
+          elif [[ "$today" > "$END_DATE" ]]; then
             echo "Past END_DATE ($END_DATE), skipping."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "sample=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "sample=true" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/setup-python@v5
-        if: steps.check.outputs.skip != 'true'
         with:
           python-version: "3.12"
 
       - name: Sample every 5 minutes (6 times)
-        if: steps.check.outputs.skip != 'true'
+        if: steps.check.outputs.sample == 'true'
         run: |
           for i in 1 2 3 4 5 6; do
             python collect.py || echo "sample $i failed"
@@ -48,7 +62,7 @@ jobs:
           done
 
       - name: Commit data
-        if: steps.check.outputs.skip != 'true'
+        if: steps.check.outputs.sample == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -60,3 +74,17 @@ jobs:
             sleep 5
           done
           exit 1
+
+      - name: Build summary and site
+        if: steps.check.outputs.sample == 'true' || github.event_name == 'push'
+        run: python build_summary.py
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.sample == 'true' || github.event_name == 'push'
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        if: steps.check.outputs.sample == 'true' || github.event_name == 'push'
+        uses: actions/deploy-pages@v4
