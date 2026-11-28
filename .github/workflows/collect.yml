@@ -12,13 +12,19 @@ on:
     branches: [main]
     paths: ["index.html", "build_summary.py", ".github/workflows/collect.yml"]
 
-# 同一時間只跑一個，避免兩個 job 同時 push 衝突
+# 這個 repo 的 GitHub 排程幾乎不會觸發，所以改成「接力」：
+# 每次記錄跑完，最後一步自己觸發下一次（workflow_dispatch）。排程保留當備援。
+#
+# 記錄用同一個 concurrency group：同時最多一個在跑、一個在排隊，
+# 多出來的排隊會被取消，所以就算排程和接力同時觸發，也會自動合併成一條，不會越跑越多。
+# 改網頁觸發的部署（push）用另一個 group，才不會把排隊中的接力取消掉。
 concurrency:
-  group: collect
+  group: ${{ github.event_name == 'push' && 'deploy' || 'collect' }}
   cancel-in-progress: false
 
 permissions:
   contents: write
+  actions: write
   pages: write
   id-token: write
 
@@ -87,4 +93,12 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deploy
         if: steps.check.outputs.sample == 'true' || github.event_name == 'push'
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+
+      # 接力：就算前面有步驟失敗也要觸發下一次，避免鏈子斷掉
+      - name: Trigger next run
+        if: always() && steps.check.outputs.sample == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run collect.yml --ref main --repo "$GITHUB_REPOSITORY"
