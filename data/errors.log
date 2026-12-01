@@ -13,3 +13,4 @@
 2026-12-01 07:52:40 IncompleteRead: IncompleteRead(6442308 bytes read, 2 more expected)
 2026-12-01 13:52:40 JSONDecodeError: Unterminated string starting at: line 1 column 6084893 (char 6084892)
 2026-12-01 15:04:41 IncompleteRead: IncompleteRead(6442189 bytes read, 13 more expected)
+2026-12-01 15:30:15 HTTPError: HTTP Error 502: Bad Gateway
