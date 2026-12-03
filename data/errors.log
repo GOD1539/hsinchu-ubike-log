@@ -26,3 +26,5 @@
 2026-12-03 03:22:39 JSONDecodeError: Unterminated string starting at: line 1 column 6089298 (char 6089297)
 2026-12-03 06:02:39 UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 3306954-3306955: invalid continuation byte
 2026-12-03 22:13:39 JSONDecodeError: Expecting ':' delimiter: line 1 column 2496969 (char 2496968)
+2026-12-03 22:59:39 JSONDecodeError: Unterminated string starting at: line 1 column 6092372 (char 6092371)
+2026-12-03 23:05:39 TimeoutError: The read operation timed out
