@@ -49,3 +49,4 @@
 2026-12-07 18:07:41 IncompleteRead: IncompleteRead(6456140 bytes read, 41 more expected)
 2026-12-07 19:09:40 IncompleteRead: IncompleteRead(6456207 bytes read, 36 more expected)
 2026-12-08 00:48:38 JSONDecodeError: Unterminated string starting at: line 1 column 6100613 (char 6100612)
+2026-12-08 01:48:29 UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in position 3573331: invalid start byte
