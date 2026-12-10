@@ -64,3 +64,4 @@
 2026-12-11 02:06:39 IncompleteRead: IncompleteRead(6475673 bytes read, 6 more expected)
 2026-12-11 02:52:55 JSONDecodeError: Expecting ',' delimiter: line 1 column 3307756 (char 3307755)
 2026-12-11 03:54:50 JSONDecodeError: Expecting ',' delimiter: line 1 column 6116978 (char 6116977)
+2026-12-11 07:30:47 UnicodeDecodeError: 'utf-8' codec can't decode byte 0xba in position 5982859: invalid start byte
