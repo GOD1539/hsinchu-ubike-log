@@ -73,3 +73,4 @@
 2026-12-13 09:19:40 IncompleteRead: IncompleteRead(6476706 bytes read, 13 more expected)
 2026-12-13 10:20:49 IncompleteRead: IncompleteRead(6476496 bytes read, 4 more expected)
 2026-12-13 15:23:40 IncompleteRead: IncompleteRead(6475393 bytes read, 33 more expected)
+2026-12-13 18:03:40 JSONDecodeError: Unterminated string starting at: line 1 column 6116909 (char 6116908)
