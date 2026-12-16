@@ -85,3 +85,4 @@
 2026-12-15 23:38:40 IncompleteRead: IncompleteRead(6480826 bytes read, 1 more expected)
 2026-12-16 11:35:39 JSONDecodeError: Expecting ':' delimiter: line 1 column 5433596 (char 5433595)
 2026-12-17 00:51:39 UnicodeDecodeError: 'utf-8' codec can't decode byte 0x8d in position 3532844: invalid start byte
+2026-12-17 02:08:40 UnicodeDecodeError: 'utf-8' codec can't decode bytes in position 2642322-2642323: invalid continuation byte
