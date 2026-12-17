@@ -91,3 +91,4 @@
 2026-12-17 12:31:40 JSONDecodeError: Expecting ',' delimiter: line 1 column 6122929 (char 6122928)
 2026-12-17 12:32:09 JSONDecodeError: Expecting ',' delimiter: line 1 column 6122929 (char 6122928)
 2026-12-17 13:43:39 JSONDecodeError: Expecting value: line 1 column 2858709 (char 2858708)
+2026-12-17 15:05:40 IncompleteRead: IncompleteRead(6489499 bytes read, 6 more expected)
