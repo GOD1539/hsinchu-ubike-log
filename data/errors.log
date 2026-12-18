@@ -98,3 +98,6 @@
 2026-12-18 09:32:34 HTTPError: HTTP Error 503: Service Unavailable
 2026-12-18 11:41:40 IncompleteRead: IncompleteRead(6492787 bytes read, 20 more expected)
 2026-12-18 15:01:40 JSONDecodeError: Unterminated string starting at: line 1 column 6137591 (char 6137590)
+2026-12-18 17:05:24 URLError: <urlopen error [Errno -2] Name or service not known>
+2026-12-18 17:10:25 URLError: <urlopen error [Errno -2] Name or service not known>
+2026-12-18 17:15:25 URLError: <urlopen error [Errno -2] Name or service not known>
