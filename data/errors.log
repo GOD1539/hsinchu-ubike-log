@@ -142,3 +142,4 @@
 2026-12-27 16:02:48 TimeoutError: The read operation timed out
 2026-12-27 18:37:41 RemoteDisconnected: Remote end closed connection without response
 2026-12-27 18:47:10 IncompleteRead: IncompleteRead(2384539 bytes read, 4136638 more expected)
+2026-12-27 19:13:55 IncompleteRead: IncompleteRead(6521296 bytes read, 26 more expected)
