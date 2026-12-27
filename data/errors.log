@@ -143,3 +143,5 @@
 2026-12-27 18:37:41 RemoteDisconnected: Remote end closed connection without response
 2026-12-27 18:47:10 IncompleteRead: IncompleteRead(2384539 bytes read, 4136638 more expected)
 2026-12-27 19:13:55 IncompleteRead: IncompleteRead(6521296 bytes read, 26 more expected)
+2026-12-27 19:45:07 JSONDecodeError: Unterminated string starting at: line 1 column 6160046 (char 6160045)
+2026-12-27 19:51:04 JSONDecodeError: Expecting ':' delimiter: line 1 column 4249582 (char 4249581)
